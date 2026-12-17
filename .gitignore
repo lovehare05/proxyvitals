@@ -1,0 +1,5 @@
+node_modules/
+*.log
+# Never commit real proxy configs
+*.yaml
+!docker-compose.yml

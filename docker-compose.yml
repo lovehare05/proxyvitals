@@ -1,0 +1,16 @@
+services:
+  proxyvitals:
+    build: .
+    image: proxyvitals:local
+    container_name: proxyvitals
+    restart: unless-stopped
+    ports:
+      # Host loopback only — never expose this UI to your LAN/internet.
+      - "127.0.0.1:8787:8787"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

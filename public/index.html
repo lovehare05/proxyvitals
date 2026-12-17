@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProxyVitals — local proxy health checker</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>🩺 ProxyVitals</h1>
+  <p class="tagline">Checks proxy latency, exit IP and ISP quality, explains a transparent
+  0–100 health score, and exports a cleaned config — for self-hosters who maintain their own proxy nodes.</p>
+  <p class="privacy"><strong>Local-first:</strong> this page talks only to the ProxyVitals server on your
+  own machine. Your config is parsed and tested locally (mihomo core), kept in memory only, and
+  credentials are never logged or shown. The only outside calls are the latency test URL and the
+  exit-IP lookup, both sent <em>through each node being tested</em>.</p>
+</header>
+
+<main>
+  <section class="card" id="import-card">
+    <h2>1. Import your Clash / mihomo YAML</h2>
+    <textarea id="yaml-input" rows="10" spellcheck="false"
+      placeholder="Paste your config here — only the proxies: list is tested; other sections are preserved for the cleaned export."></textarea>
+    <div class="row">
+      <label class="btn file-btn">Upload .yaml
+        <input type="file" id="yaml-file" accept=".yaml,.yml,text/yaml" hidden>
+      </label>
+      <button id="btn-import" class="btn primary">Import &amp; validate</button>
+      <button id="btn-sample-valid" class="btn">Load valid example</button>
+      <button id="btn-sample-broken" class="btn">Try a broken example</button>
+      <button id="btn-sample-live" class="btn">Load live-test sample (DIRECT + dead node)</button>
+    </div>
+    <p class="hint">Examples use placeholder credentials. The live-test sample contains a DIRECT node
+    (your own connection — exit lookup will show your real exit IP) and a dead node, so you can see
+    alive/dead detection without real nodes.</p>
+    <div id="import-error" class="error" hidden></div>
+    <div id="import-report" hidden></div>
+  </section>
+
+  <section class="card" id="test-card" hidden>
+    <h2>2. Run the health check</h2>
+    <div class="row">
+      <button id="btn-test" class="btn primary">▶ Run health check (2 rounds, 5s timeout)</button>
+      <label class="check"><input type="checkbox" id="opt-exit" checked> Look up exit IP / ISP for alive nodes</label>
+    </div>
+    <p class="hint">Latency is measured from this machine through each node. A node is Dead only if
+    both rounds fail. Exit lookup switches nodes one by one and queries an exit-IP service (ip-api.com, fallback ipwho.is) through the node.</p>
+    <div id="test-status" class="hint"></div>
+    <div id="test-error" class="error" hidden></div>
+    <div id="results" hidden></div>
+  </section>
+
+  <section class="card" id="export-card" hidden>
+    <h2>3. Export cleaned config</h2>
+    <div class="row">
+      <button id="btn-export-full" class="btn primary">Download cleaned config (dead removed)</button>
+      <button id="btn-export-proxies" class="btn">Download proxies-only list</button>
+    </div>
+    <p class="hint">Full export preserves your other sections (rules, dns, …) and removes dead-node
+    references from proxy-groups. The file contains your own node credentials — treat it like your
+    original config.</p>
+  </section>
+
+  <section class="card">
+    <h2>How scoring works</h2>
+    <table class="score-table">
+      <tr><th>Part</th><th>Weight</th><th>Rule</th></tr>
+      <tr><td>Stability</td><td>35</td><td>2/2 rounds = full, 1/2 = half. Both fail = Dead, total 0.</td></tr>
+      <tr><td>Latency</td><td>25</td><td>Median ≤200 ms = full, linear down to 0 at 1000 ms.</td></tr>
+      <tr><td>Exit quality</td><td>25</td><td>Residential = full, unknown = half, hosting = low. Exit country
+        mismatching the node name deducts. Unknown is never guessed.</td></tr>
+      <tr><td>Config safety</td><td>15</td><td>skip-cert-verify and plaintext (no TLS) deduct, with reasons.</td></tr>
+    </table>
+    <p class="hint">Every node's score expands to show exactly why points were gained or lost.</p>
+  </section>
+</main>
+
+<footer>
+  <p>ProxyVitals runs locally — no accounts, no telemetry, no subscription fetching.
+  Imported data lives in server memory and is gone when the server stops.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
