@@ -56,10 +56,13 @@
     <div class="row">
       <button id="btn-export-full" class="btn primary">Download cleaned config (dead removed)</button>
       <button id="btn-export-proxies" class="btn">Download proxies-only list</button>
+      <button id="btn-copy-full" class="btn">Copy cleaned config</button>
+      <button id="btn-copy-proxies" class="btn">Copy proxies-only list</button>
     </div>
     <p class="hint">Full export preserves your other sections (rules, dns, …) and removes dead-node
-    references from proxy-groups. The file contains your own node credentials — treat it like your
-    original config.</p>
+    references from proxy-groups. The file — and anything you copy — contains your own node
+    credentials; treat it like your original config and paste it only into your own client.</p>
+    <div id="copy-status" class="hint" role="status"></div>
   </section>
 
   <section class="card">

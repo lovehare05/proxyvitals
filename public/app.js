@@ -191,7 +191,10 @@ function renderResults(data) {
     [s.hosting, 'hosting exits'], [s.unknownExit, 'unknown exits'],
     [s.avgLatencyMs === null ? '—' : s.avgLatencyMs + ' ms', 'avg latency'],
   ]);
-  html += `<p class="hint">mihomo ${esc(data.meta.mihomoVersion || '')} · test URL ${esc(data.meta.testUrl)} ·
+  const checkedAt = data.meta.checkedAt ? new Date(data.meta.checkedAt) : null;
+  const checkedText = checkedAt && !Number.isNaN(checkedAt.getTime())
+    ? `last checked ${checkedAt.toLocaleString()} · ` : '';
+  html += `<p class="hint">${esc(checkedText)}mihomo ${esc(data.meta.mihomoVersion || '')} · test URL ${esc(data.meta.testUrl)} ·
     finished in ${(data.meta.durationMs / 1000).toFixed(1)}s</p>`;
   html += '<div class="table-wrap"><table><tr><th>Node</th><th>Status</th><th>Latency</th>' +
     '<th>Exit</th><th>Score</th></tr>';
@@ -260,10 +263,45 @@ function download(mode) {
   window.location.href = `/api/export?sessionId=${encodeURIComponent(sessionId)}&mode=${mode}`;
 }
 
+async function copyExport(mode) {
+  if (!sessionId) return;
+  const status = $('copy-status');
+  status.textContent = 'Copying…';
+  try {
+    const res = await fetch(`/api/export?sessionId=${encodeURIComponent(sessionId)}&mode=${mode}`);
+    const text = await res.text();
+    if (!res.ok) {
+      let msg = `Copy failed (${res.status})`;
+      try { msg = JSON.parse(text).error || msg; } catch { /* keep default */ }
+      throw new Error(msg);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (!ok) throw new Error('Clipboard copy was blocked — use the download button instead.');
+    }
+    status.textContent = mode === 'proxies'
+      ? 'Proxies-only list copied. It contains your node credentials — paste only into your own client.'
+      : 'Cleaned config copied. It contains your node credentials — paste only into your own client.';
+  } catch (e) {
+    status.textContent = e.message;
+  }
+}
+
 $('btn-import').addEventListener('click', doImport);
 $('btn-test').addEventListener('click', doTest);
 $('btn-export-full').addEventListener('click', () => download('full'));
 $('btn-export-proxies').addEventListener('click', () => download('proxies'));
+$('btn-copy-full').addEventListener('click', () => copyExport('full'));
+$('btn-copy-proxies').addEventListener('click', () => copyExport('proxies'));
 $('btn-sample-valid').addEventListener('click', () => { $('yaml-input').value = SAMPLE_VALID; });
 $('btn-sample-broken').addEventListener('click', () => { $('yaml-input').value = SAMPLE_BROKEN; });
 $('btn-sample-live').addEventListener('click', () => { $('yaml-input').value = SAMPLE_LIVE; });

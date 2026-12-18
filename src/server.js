@@ -119,7 +119,7 @@ async function handleTest(req, res) {
     return sendJson(res, 500, { error: e.message });
   }
   session.results = outcome.results;
-  session.meta = outcome.meta;
+  session.meta = { ...outcome.meta, checkedAt: new Date().toISOString() };
 
   const byName = new Map(toTest.map((p) => [String(p.name), p]));
   const nodes = session.report.nodes.map((n) => {
@@ -142,7 +142,7 @@ async function handleTest(req, res) {
   });
   const aliveNodes = nodes.filter((n) => n.tested && n.alive);
   sendJson(res, 200, {
-    meta: outcome.meta,
+    meta: session.meta,
     nodes,
     summary: {
       total: nodes.length,

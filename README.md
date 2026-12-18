@@ -55,10 +55,12 @@ Environment variables:
    (ip-api.com, fallback ipwho.is).
 3. **Score** — transparent formula, every point explained in the UI:
    stability 35 · latency 25 (≤200 ms full, 0 at 1000 ms) · exit quality 25 ·
-   config safety 15. Dead = 0.
-4. **Export** — download the full cleaned config (dead nodes and their
-   `proxy-groups` references removed, other sections preserved) or just the
-   `proxies:` list.
+   config safety 15. Dead = 0. Results show a **last checked** timestamp, so
+   stale results are obvious.
+4. **Export** — download or **copy** the full cleaned config (dead nodes and
+   their `proxy-groups` references removed, other sections preserved) or just
+   the `proxies:` list. Copied text contains your credentials — paste it only
+   into your own client.
 
 Try it without real nodes: the UI has a **live-test sample** (a DIRECT node +
 a dead node) plus valid/broken import examples with placeholder credentials.
@@ -69,8 +71,8 @@ a dead node) plus valid/broken import examples with placeholder credentials.
 - Imported configs live **in server memory only** (30-minute session expiry);
   nothing is written to disk except the temporary mihomo config (0600, in a
   0700 temp dir, deleted when the run ends — including on errors).
-- Credentials are never logged and never returned by the API. The only file
-  containing them is the cleaned config **you** download.
+- Credentials are never logged. They leave the server only in the cleaned
+  config **you** download or copy from your own local page.
 - Outside calls, all sent through the node being tested: the latency test URL
   (`http://www.gstatic.com/generate_204` by default) and the exit-IP lookup.
   Note the exit-IP service therefore sees each node's exit IP — that's the
