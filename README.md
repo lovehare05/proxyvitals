@@ -1,5 +1,10 @@
 # ProxyVitals 🩺
 
+**[Live demo (sample data)](https://muse.ai/s/proxyvitals-gh6xjxf81lxfpxi/uwhL-fd_QrGrnH7rousMHSuCpLRG7rjABGTTy9em1vQ)** · [中文说明](README.zh-CN.md)
+
+The demo shows clearly labeled sample data only — it cannot test your nodes.
+Real testing runs locally (Docker below), so credentials never leave your machine.
+
 A **local-first proxy node health checker** for self-hosters who maintain their own
 proxy nodes. Import a Clash/mihomo YAML config, run a health check from your own
 machine and network, see a transparent 0–100 health score with reasons for every
